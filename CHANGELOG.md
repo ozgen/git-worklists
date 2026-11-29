@@ -13,6 +13,21 @@ No changes yet.
 
 ---
 
+## [1.3.4] - 2026-11-29
+
+### Changed
+
+- Raised the minimum supported VS Code version from `1.138.0` to `1.146.0`.
+- Updated development dependencies:
+  - `@types/node` from `26.6.2` to `26.6.6`
+  - `@types/vscode` from `1.138.0` to `1.146.0`
+  - `@vitest/coverage-v8` from `5.0.1` to `5.1.1`
+  - `eslint` from `10.11.0` to `10.15.0`
+  - `typescript-eslint` from `8.70.1` to `8.73.0`
+  - `vitest` from `5.0.1` to `5.1.1`
+
+---
+
 ## [1.3.3] - 2026-11-24
 
 ### Fixed
