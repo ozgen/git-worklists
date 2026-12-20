@@ -1,3 +1,4 @@
+
 name: Release
 
 on:
@@ -24,22 +25,29 @@ concurrency:
 
 permissions:
   contents: write
+  id-token: write
 
 jobs:
   release:
     runs-on: ubuntu-latest
+    environment: production
+
     steps:
       - name: Validate inputs
+        env:
+          MODE: ${{ inputs.mode }}
+          BUMP: ${{ inputs.bump }}
+          TAG: ${{ inputs.tag }}
         run: |
-          MODE="${{ inputs.mode }}"
           if [ "$MODE" = "bump-and-release" ]; then
-            if [ -z "${{ inputs.bump }}" ]; then
+            if [ -z "$BUMP" ]; then
               echo "Input 'bump' is required for bump-and-release."
               exit 1
             fi
           fi
+
           if [ "$MODE" = "publish-existing-tag" ]; then
-            if [ -z "${{ inputs.tag }}" ]; then
+            if [ -z "$TAG" ]; then
               echo "Input 'tag' is required for publish-existing-tag."
               exit 1
             fi
@@ -57,7 +65,7 @@ jobs:
         uses: actions/checkout@v7
         with:
           fetch-depth: 0
-          ref: ${{ inputs.tag }}
+          ref: refs/tags/${{ inputs.tag }}
 
       - uses: actions/setup-node@v7
         with:
@@ -93,29 +101,31 @@ jobs:
       - name: Bump version + create tag
         if: ${{ inputs.mode == 'bump-and-release' }}
         id: bump
+        env:
+          BUMP: ${{ inputs.bump }}
         run: |
-          NEW_TAG="$(npm version ${{ inputs.bump }} -m "chore(release): v%s")"
+          NEW_TAG="$(npm version "$BUMP" -m "chore(release): v%s")"
           echo "release_tag=$NEW_TAG" >> "$GITHUB_OUTPUT"
           echo "Created tag: $NEW_TAG"
 
       - name: Set release tag (publish existing)
         if: ${{ inputs.mode == 'publish-existing-tag' }}
         id: tag
+        env:
+          TAG: ${{ inputs.tag }}
         run: |
-          echo "release_tag=${{ inputs.tag }}" >> "$GITHUB_OUTPUT"
-          echo "Using existing tag: ${{ inputs.tag }}"
+          echo "release_tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "Using existing tag: $TAG"
 
       - name: Push commit + tag (bump mode only)
         if: ${{ inputs.mode == 'bump-and-release' }}
-        run: git push --follow-tags origin main
+        run: git push --atomic --follow-tags origin main
 
-      - name: Package (vsix)
-        run: npx @vscode/vsce package --no-dependencies
+      - name: Package (VSIX)
+        run: npx --yes @vscode/vsce@4.0.2 package --no-dependencies
 
       - name: Publish to VS Code Marketplace
-        env:
-          VSCE_PAT: ${{ secrets.VSCE_PAT }}
-        run: npx @vscode/vsce publish -p "$VSCE_PAT"
+        run: npx --yes @vscode/vsce@4.0.2 publish --oidc --packagePath *.vsix
 
       - name: Create GitHub Release + upload VSIX
         uses: softprops/action-gh-release@v3
