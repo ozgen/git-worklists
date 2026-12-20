@@ -12,6 +12,36 @@ and adheres to Semantic Versioning.
 No changes yet.
 
 ---
+## [1.3.5] - 2026-12-20
+
+### Changed
+
+- Updated development dependencies:
+  - `@types/node` from `26.6.6` to `26.6.12`
+  - `@types/vscode` from `1.146.0` to `1.150.0`
+  - `@vitest/coverage-v8` from `5.1.1` to `5.1.2`
+  - `@vscode/test-cli` from `0.0.15` to `0.0.16`
+  - `eslint` from `10.15.0` to `10.16.0`
+  - `typescript-eslint` from `8.73.0` to `8.75.0`
+  - `vitest` from `5.1.1` to `5.1.2`
+
+### Security
+
+- Migrated VS Code Marketplace publishing from Personal Access Token (PAT) authentication to Trusted Publishing using OpenID Connect (OIDC).
+- Removed the release workflow's dependency on long-lived Marketplace publishing credentials.
+- Configured the `production` GitHub Actions environment for Marketplace publishing.
+- Improved release workflow input handling to prevent shell injection.
+
+### Maintenance
+
+- Updated the GitHub Actions release workflow to support OIDC-based publishing.
+- Pinned `@vscode/vsce` to `4.0.2` for consistent packaging and publishing.
+- Enabled atomic pushing of release commits and version tags.
+- Updated the release workflow to publish the generated VSIX directly, avoiding duplicate packaging.
+- Applied Dependabot updates for development, linting, and testing tools.
+- No runtime or user-facing changes in this release.
+
+---
 
 ## [1.3.4] - 2026-11-29
 
